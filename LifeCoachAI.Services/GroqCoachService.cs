@@ -14,7 +14,7 @@ public class GroqCoachService : IAICoachService
 
     public async Task<string> AskAsync(int userId, string question)
     {
-        var key = Environment.GetEnvironmentVariable("GROQ_API_KEY");
+        var key = ApiKeyStore.Load() ?? Environment.GetEnvironmentVariable("GROQ_API_KEY");
 
         if (string.IsNullOrWhiteSpace(key))
             throw new Exception("Groq API anahtarı tanımlanmamış.");
@@ -146,3 +146,4 @@ public class GroqCoachService : IAICoachService
             : answer;
     }
 }
+

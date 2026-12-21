@@ -150,6 +150,21 @@ public class DashboardForm : XtraForm
 
         navigation.Controls.Add(logout);
 
+        var apiSettings = new SimpleButton
+        {
+            Text = "API Ayarlari",
+            Dock = DockStyle.Bottom,
+            Height = 42
+        };
+
+        apiSettings.Click += (_, _) =>
+        {
+            using var dialog = new ApiSettingsForm();
+            dialog.ShowDialog(this);
+        };
+
+        navigation.Controls.Add(apiSettings);
+
         var workspace = new TableLayoutPanel
         {
             Dock = DockStyle.Fill,
@@ -602,5 +617,7 @@ public class DashboardForm : XtraForm
         return panel;
     }
 }
+
+
 
 
