@@ -10,6 +10,8 @@ internal static class Program
     {
         ApplicationConfiguration.Initialize();
 
+        DevExpress.LookAndFeel.UserLookAndFeel.Default.SetSkinStyle("Office 2019 Colorful");
+
         try
         {
             using (var db = new AppDbContext())
@@ -32,3 +34,4 @@ internal static class Program
         }
     }
 }
+
