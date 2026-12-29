@@ -4,7 +4,7 @@ using LifeCoachAI.Data;
 
 namespace LifeCoachAI.Services;
 
-public class AuthService
+public class AuthService : IAuthService
 {
     public User Register(string name, string email, string password)
     {

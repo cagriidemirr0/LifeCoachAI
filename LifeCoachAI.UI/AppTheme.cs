@@ -7,13 +7,13 @@ namespace LifeCoachAI.UI;
 public static class AppTheme
 {
     public static readonly Color Navy =
-        Color.FromArgb(15, 23, 42);
+        Color.FromArgb(20, 37, 46);
 
     public static readonly Color Teal =
-        Color.FromArgb(13, 148, 136);
+        Color.FromArgb(13, 117, 104);
 
     public static readonly Color Background =
-        Color.FromArgb(241, 245, 249);
+        Color.FromArgb(244, 247, 247);
 
     public static void Apply(Control parent)
     {
@@ -52,14 +52,14 @@ public static class AppTheme
         Color color = Teal;
 
         if (text.Contains("sil"))
-            color = Color.FromArgb(220, 38, 38);
+            color = Color.FromArgb(177, 54, 62);
         else if (text.Contains("güncelle") ||
                  text.Contains("guncelle"))
-            color = Color.FromArgb(37, 99, 235);
+            color = Color.FromArgb(28, 107, 137);
         else if (text.Contains("yeni") ||
                  text.Contains("temizle") ||
                  text.Contains("yenile"))
-            color = Color.FromArgb(71, 85, 105);
+            color = Color.FromArgb(75, 94, 101);
 
         button.LookAndFeel.UseDefaultLookAndFeel = false;
 
@@ -82,7 +82,7 @@ public static class AppTheme
         if (grid.MainView is not GridView view)
             return;
 
-        view.RowHeight = 38;
+        view.RowHeight = 40;
         view.ColumnPanelRowHeight = 42;
 
         view.OptionsView.EnableAppearanceEvenRow = true;
@@ -94,7 +94,7 @@ public static class AppTheme
         view.Appearance.Row.ForeColor = Navy;
 
         view.Appearance.EvenRow.BackColor =
-            Color.FromArgb(248, 250, 252);
+            Color.FromArgb(246, 249, 249);
 
         view.Appearance.HeaderPanel.Font =
             new Font("Segoe UI", 11, FontStyle.Bold);

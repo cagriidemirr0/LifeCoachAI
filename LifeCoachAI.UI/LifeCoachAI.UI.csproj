@@ -2,7 +2,6 @@
 
   <ItemGroup>
     <ProjectReference Include="..\LifeCoachAI.Core\LifeCoachAI.Core.csproj" />
-    <ProjectReference Include="..\LifeCoachAI.Data\LifeCoachAI.Data.csproj" />
     <ProjectReference Include="..\LifeCoachAI.Services\LifeCoachAI.Services.csproj" />
   </ItemGroup>
 

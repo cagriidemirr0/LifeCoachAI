@@ -488,3 +488,13 @@ Installer/Output/
 *.db
 *.db-wal
 *.db-shm
+
+# Local credentials and databases
+.env
+.env.*
+*.key
+*.db
+*.db-wal
+*.db-shm
+*.sqlite
+*.sqlite3

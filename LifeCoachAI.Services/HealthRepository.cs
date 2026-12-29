@@ -3,14 +3,6 @@ using LifeCoachAI.Data;
 
 namespace LifeCoachAI.Services;
 
-public interface IRepository<T> where T : HealthRecord
-{
-    List<T> GetAll(int userId);
-    void Add(T record);
-    void Update(T record);
-    void Delete(int id, int userId);
-}
-
 public class HealthRepository<T> : IRepository<T>
     where T : HealthRecord
 {

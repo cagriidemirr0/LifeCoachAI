@@ -1,11 +1,11 @@
 ﻿using DevExpress.XtraEditors;
-using LifeCoachAI.Services;
+using LifeCoachAI.Core;
 
 namespace LifeCoachAI.UI;
 
 public class CoachPage : XtraUserControl
 {
-    private readonly IAICoachService coach = new GroqCoachService();
+    private readonly IAICoachService coach;
     private readonly int userId;
 
     private readonly FlowLayoutPanel conversation = new();
@@ -17,12 +17,13 @@ public class CoachPage : XtraUserControl
     private bool busy;
     private bool consent;
 
-    private readonly Color navy = Color.FromArgb(15, 23, 42);
-    private readonly Color teal = Color.FromArgb(13, 148, 136);
-    private readonly Color background = Color.FromArgb(241, 245, 249);
+    private readonly Color navy = Color.FromArgb(20, 37, 46);
+    private readonly Color teal = Color.FromArgb(13, 117, 104);
+    private readonly Color background = Color.FromArgb(244, 247, 247);
 
-    public CoachPage(int userId)
+    public CoachPage(int userId, IAICoachService coach)
     {
+        this.coach = coach;
         this.userId = userId;
 
         Dock = DockStyle.Fill;
@@ -72,7 +73,7 @@ public class CoachPage : XtraUserControl
 
         var subtitle = new Label
         {
-            Text = "Groq AI | Kişiselleştirilmiş yaşam koçluğu",
+            Text = $"{coach.ProviderName} AI | Kişiselleştirilmiş yaşam koçluğu",
             Font = new Font("Segoe UI", 10),
             ForeColor = Color.FromArgb(94, 234, 212),
             AutoSize = true,
@@ -233,8 +234,8 @@ public class CoachPage : XtraUserControl
         {
             Width = width,
             BackColor = isUser
-                ? Color.FromArgb(204, 251, 241)
-                : Color.FromArgb(241, 245, 249),
+                ? Color.FromArgb(219, 244, 238)
+                : Color.FromArgb(244, 247, 247),
             Margin = new Padding(5, 5, 5, 12)
         };
 
@@ -307,7 +308,7 @@ public class CoachPage : XtraUserControl
         {
             var result = XtraMessageBox.Show(
                 "Sorunuz, hedefleriniz ve sağlık kayıtlarınızın özeti " +
-                "Groq yapay zekâ servisine gönderilecektir.\n\n" +
+                $"{coach.ProviderName} yapay zekâ servisine gönderilecektir.\n\n" +
                 "Onaylıyor musunuz?",
                 "Veri Paylaşımı Onayı",
                 MessageBoxButtons.YesNo,

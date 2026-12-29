@@ -3,17 +3,18 @@ using System.Drawing.Printing;
 using DevExpress.XtraEditors;
 using DevExpress.XtraReports.UI;
 using LifeCoachAI.Core;
-using LifeCoachAI.Data;
 
 namespace LifeCoachAI.UI;
 
 public class ReportPage : XtraUserControl
 {
     private readonly User user;
+    private readonly IHealthQueryService queries;
     private readonly ComboBoxEdit period = new();
 
-    public ReportPage(User user)
+    public ReportPage(User user, IHealthQueryService queries)
     {
+        this.queries = queries;
         this.user = user;
 
         var title = new LabelControl
@@ -119,33 +120,13 @@ public class ReportPage : XtraUserControl
         var start = DateTime.Today.AddDays(1 - days);
         var end = DateTime.Today.AddDays(1);
 
-        using var db = new AppDbContext();
-
-        var nutrition = db.NutritionRecords
-            .Where(x => x.UserId == user.Id && x.Date >= start && x.Date < end)
-            .ToList();
-
-        var water = db.WaterRecords
-            .Where(x => x.UserId == user.Id && x.Date >= start && x.Date < end)
-            .ToList();
-
-        var sleep = db.SleepRecords
-            .Where(x => x.UserId == user.Id && x.Date >= start && x.Date < end)
-            .ToList();
-
-        var exercise = db.ExerciseRecords
-            .Where(x => x.UserId == user.Id && x.Date >= start && x.Date < end)
-            .ToList();
-
-        var weights = db.WeightRecords
-            .Where(x => x.UserId == user.Id && x.Date >= start && x.Date < end)
-            .OrderBy(x => x.Date)
-            .ThenBy(x => x.Id)
-            .ToList();
-
-        var goals = db.Goals
-            .Where(x => x.UserId == user.Id)
-            .ToList();
+        var data = queries.GetPeriod(user.Id, start, end);
+        var nutrition = data.Nutrition;
+        var water = data.Water;
+        var sleep = data.Sleep;
+        var exercise = data.Exercise;
+        var weights = data.Weights;
+        var goals = data.Goals;
 
         var report = new XtraReport
         {

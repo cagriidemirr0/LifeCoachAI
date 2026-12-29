@@ -6,7 +6,7 @@ namespace LifeCoachAI.UI;
 
 public class LoginForm : XtraForm
 {
-    private readonly AuthService auth = new();
+    private readonly IAuthService auth;
     private readonly TextEdit fullName = new();
     private readonly TextEdit email = new();
     private readonly TextEdit password = new();
@@ -21,11 +21,12 @@ public class LoginForm : XtraForm
 
     public User? CurrentUser { get; private set; }
 
-    private readonly Color navy = Color.FromArgb(15, 23, 42);
-    private readonly Color teal = Color.FromArgb(13, 148, 136);
+    private readonly Color navy = Color.FromArgb(20, 37, 46);
+    private readonly Color teal = Color.FromArgb(13, 117, 104);
 
-    public LoginForm()
+    public LoginForm(IAuthService auth)
     {
+        this.auth = auth;
         Text = "LifeCoach AI | Hoş Geldiniz";
         StartPosition = FormStartPosition.CenterScreen;
         ClientSize = new Size(1000, 650);
@@ -52,11 +53,11 @@ public class LoginForm : XtraForm
 
         string[] features =
         {
-            "01   Beslenme ve kalori takibi",
-            "02   Su ve uyku kontrolü",
-            "03   Kilo ve egzersiz analizi",
-            "04   Yapay zekâ yaşam koçu",
-            "05   Kişiselleştirilmiş raporlar"
+            "Beslenme ve kalori takibi",
+            "Su ve uyku kontrolü",
+            "Kilo ve egzersiz analizi",
+            "Yapay zekâ yaşam koçu",
+            "Kişiselleştirilmiş raporlar"
         };
 
         for (int i = 0; i < features.Length; i++)

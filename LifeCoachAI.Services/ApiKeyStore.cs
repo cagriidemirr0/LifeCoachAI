@@ -15,6 +15,9 @@ public static class ApiKeyStore
 
     public static void Save(string key)
     {
+        if (!OperatingSystem.IsWindows())
+            throw new PlatformNotSupportedException("API anahtarı koruması Windows gerektirir.");
+
         if (string.IsNullOrWhiteSpace(key))
             throw new ArgumentException("API anahtari bos olamaz.");
 
@@ -30,7 +33,7 @@ public static class ApiKeyStore
 
     public static string? Load()
     {
-        if (!File.Exists(file))
+        if (!OperatingSystem.IsWindows() || !File.Exists(file))
             return null;
 
         try

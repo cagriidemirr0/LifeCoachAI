@@ -10,8 +10,7 @@ public class RecordPage<T> : XtraUserControl
     where T : HealthRecord, new()
 {
     private readonly int userId;
-    private readonly IRepository<T> repository =
-        new HealthRepository<T>();
+    private readonly IRepository<T> repository;
 
     private readonly GridControl grid = new();
     private readonly GridView view;
@@ -20,24 +19,31 @@ public class RecordPage<T> : XtraUserControl
     private readonly Dictionary<string, BaseEdit> editors = new();
 
     private int selectedId;
+    private readonly Label recordStatus = new();
 
-    public RecordPage(int userId)
+    public RecordPage(int userId, IRepository<T> repository)
     {
+        this.repository = repository;
         this.userId = userId;
 
         Dock = DockStyle.Fill;
 
         var toolbar = new FlowLayoutPanel
         {
-            Dock = DockStyle.Top,
-            Height = 48,
-            Padding = new Padding(5),
+            Dock = DockStyle.Fill,
+            BackColor = Color.White,
+            Margin = new Padding(0),
+            Padding = new Padding(10, 6, 10, 6),
+            WrapContents = false,
             AutoScroll = true
         };
 
-        fields.Dock = DockStyle.Top;
-        fields.Height = 105;
-        fields.Padding = new Padding(5);
+        BackColor = AppTheme.Background;
+        fields.Dock = DockStyle.Fill;
+        fields.BackColor = Color.White;
+        fields.Margin = new Padding(0);
+        fields.Padding = new Padding(10, 5, 10, 4);
+        fields.WrapContents = false;
         fields.AutoScroll = true;
 
         date.DateTime = DateTime.Today;
@@ -68,9 +74,9 @@ public class RecordPage<T> : XtraUserControl
             AddNumber("Yakilan kalori", 10000);
         }
 
-        AddButton(toolbar, "Yeni Kayit", ResetFields);
+        AddButton(toolbar, "Yeni Kayıt", ResetFields);
         AddButton(toolbar, "Kaydet", SaveRecord);
-        AddButton(toolbar, "Guncelle", UpdateRecord);
+        AddButton(toolbar, "Güncelle", UpdateRecord);
         AddButton(toolbar, "Sil", DeleteRecord);
         AddButton(toolbar, "Yenile", RefreshGrid);
 
@@ -86,9 +92,28 @@ public class RecordPage<T> : XtraUserControl
 
         view.RowClick += (_, _) => LoadSelected();
 
-        Controls.Add(grid);
-        Controls.Add(toolbar);
-        Controls.Add(fields);
+        var layout = new TableLayoutPanel
+        {
+            Dock = DockStyle.Fill, ColumnCount = 1, RowCount = 4,
+            BackColor = AppTheme.Background, Margin = new Padding(0)
+        };
+        layout.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100));
+        layout.RowStyles.Add(new RowStyle(SizeType.Absolute, 90));
+        layout.RowStyles.Add(new RowStyle(SizeType.Absolute, 54));
+        layout.RowStyles.Add(new RowStyle(SizeType.Absolute, 34));
+        layout.RowStyles.Add(new RowStyle(SizeType.Percent, 100));
+
+        recordStatus.Dock = DockStyle.Fill;
+        recordStatus.TextAlign = ContentAlignment.MiddleLeft;
+        recordStatus.Font = new Font("Segoe UI", 10, FontStyle.Bold);
+        recordStatus.ForeColor = AppTheme.Navy;
+        recordStatus.Margin = new Padding(2, 0, 0, 0);
+        grid.Margin = new Padding(0);
+        layout.Controls.Add(fields, 0, 0);
+        layout.Controls.Add(toolbar, 0, 1);
+        layout.Controls.Add(recordStatus, 0, 2);
+        layout.Controls.Add(grid, 0, 3);
+        Controls.Add(layout);
 
         RefreshGrid();
     }
@@ -98,16 +123,24 @@ public class RecordPage<T> : XtraUserControl
         var panel = new Panel
         {
             Width = 175,
-            Height = 80
+            Height = 70,
+            BackColor = Color.White,
+            Margin = new Padding(2, 0, 4, 0)
         };
 
         var label = new LabelControl
         {
-            Text = title,
-            Location = new Point(5, 5)
+            Text = title switch
+            {
+                "Besin adi" => "Besin adı",
+                "Sure (dk)" => "Süre (dk)",
+                "Yakilan kalori" => "Yakılan kalori",
+                _ => title
+            },
+            Location = new Point(5, 6)
         };
 
-        edit.SetBounds(5, 30, 160, 32);
+        edit.SetBounds(5, 29, 160, 34);
 
         panel.Controls.Add(label);
         panel.Controls.Add(edit);
@@ -130,8 +163,9 @@ public class RecordPage<T> : XtraUserControl
         var button = new SimpleButton
         {
             Text = text,
-            Width = 120,
-            Height = 32
+            Width = 115,
+            Height = 36,
+            Margin = new Padding(0, 0, 7, 0)
         };
 
         button.Click += (_, _) =>
@@ -230,7 +264,9 @@ public class RecordPage<T> : XtraUserControl
 
     private void RefreshGrid()
     {
-        grid.DataSource = repository.GetAll(userId);
+        var records = repository.GetAll(userId);
+        grid.DataSource = records;
+        recordStatus.Text = $"Kayıtlar ({records.Count})";
         view.PopulateColumns();
 
         foreach (string field in new[] { "Id", "UserId", "User" })
@@ -250,8 +286,8 @@ public class RecordPage<T> : XtraUserControl
             ["Kilograms"] = "Kilo (kg)",
             ["Hours"] = "Uyku (saat)",
             ["Activity"] = "Aktivite",
-            ["Minutes"] = "Sure (dk)",
-            ["CaloriesBurned"] = "Yakilan kalori"
+            ["Minutes"] = "Süre (dk)",
+            ["CaloriesBurned"] = "Yakılan kalori"
         };
 
         foreach (var item in captions)

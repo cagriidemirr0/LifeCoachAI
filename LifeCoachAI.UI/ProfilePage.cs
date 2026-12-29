@@ -1,20 +1,21 @@
 ﻿using DevExpress.XtraEditors;
 using LifeCoachAI.Core;
-using LifeCoachAI.Data;
 
 namespace LifeCoachAI.UI;
 
 public class ProfilePage : XtraUserControl
 {
     private readonly User user;
+    private readonly IProfileService profile;
     private readonly TextEdit name = new();
     private readonly TextEdit email = new();
     private readonly SpinEdit height = new();
     private readonly SpinEdit target = new();
     private readonly LabelControl bmi = new();
 
-    public ProfilePage(User user)
+    public ProfilePage(User user, IProfileService profile)
     {
+        this.profile = profile;
         this.user = user;
 
         AutoScroll = true;
@@ -89,29 +90,7 @@ public class ProfilePage : XtraUserControl
 
     private void Save()
     {
-        if (name.Text.Trim().Length < 2)
-            throw new Exception("Ad soyad geçersiz.");
-
-        if (height.Value < 100 || height.Value > 250)
-            throw new Exception("Boy değerini kontrol edin.");
-
-        if (target.Value < 20 || target.Value > 500)
-            throw new Exception("Hedef kilo geçersiz.");
-
-        using var db = new AppDbContext();
-
-        var record = db.Users.Find(user.Id)
-            ?? throw new Exception("Kullanıcı bulunamadı.");
-
-        record.FullName = name.Text.Trim();
-        record.HeightCm = (double)height.Value;
-        record.TargetWeight = (double)target.Value;
-
-        db.SaveChanges();
-
-        user.FullName = record.FullName;
-        user.HeightCm = record.HeightCm;
-        user.TargetWeight = record.TargetWeight;
+        profile.Update(user, name.Text, (double)height.Value, (double)target.Value);
 
         UpdateBMI();
 
@@ -120,13 +99,7 @@ public class ProfilePage : XtraUserControl
 
     private void UpdateBMI()
     {
-        using var db = new AppDbContext();
-
-        var weight = db.WeightRecords
-            .Where(x => x.UserId == user.Id)
-            .OrderByDescending(x => x.Date)
-            .ThenByDescending(x => x.Id)
-            .FirstOrDefault();
+        var weight = profile.GetLatestWeight(user.Id);
 
         if (weight == null || user.HeightCm <= 0)
         {

@@ -1,12 +1,20 @@
 ﻿using System.Net.Http.Json;
 using System.Net.Http.Headers;
 using System.Text.Json;
-using LifeCoachAI.Data;
+using LifeCoachAI.Core;
 
 namespace LifeCoachAI.Services;
 
 public class GroqCoachService : IAICoachService
 {
+    private readonly ICoachContextBuilder contextBuilder;
+    public string ProviderName => "Groq";
+
+    public GroqCoachService(ICoachContextBuilder contextBuilder)
+    {
+        this.contextBuilder = contextBuilder;
+    }
+
     private static readonly HttpClient client = new()
     {
         Timeout = TimeSpan.FromSeconds(40)
@@ -19,77 +27,8 @@ public class GroqCoachService : IAICoachService
         if (string.IsNullOrWhiteSpace(key))
             throw new Exception("Groq API anahtarı tanımlanmamış.");
 
-        using var db = new AppDbContext();
-
-        var since = DateTime.Today.AddDays(-6);
-
-        var nutrition = db.NutritionRecords
-            .Where(x => x.UserId == userId && x.Date >= since)
-            .ToList();
-
-        var water = db.WaterRecords
-            .Where(x => x.UserId == userId && x.Date >= since)
-            .ToList();
-
-        var sleep = db.SleepRecords
-            .Where(x => x.UserId == userId && x.Date >= since)
-            .ToList();
-
-        var exercise = db.ExerciseRecords
-            .Where(x => x.UserId == userId && x.Date >= since)
-            .ToList();
-
-        var weight = db.WeightRecords
-            .Where(x => x.UserId == userId)
-            .OrderByDescending(x => x.Date)
-            .ThenByDescending(x => x.Id)
-            .FirstOrDefault();
-
-        var profile = db.Users.Find(userId);
-
-        var goals = db.Goals
-            .Where(x => x.UserId == userId && !x.IsCompleted)
-            .ToList();
-
-        var systemPrompt = """
-        Sen LifeCoach AI isimli profesyonel bir yapay zeka yaşam koçusun.
-
-        Her zaman Türkçe cevap ver.
-        Kullanıcının kayıtlarına göre kişiselleştirilmiş öneriler sun.
-        Beslenme, su, uyku, kilo ve egzersiz konularında yardımcı ol.
-        Cevaplarını anlaşılır başlıklarla düzenle.
-        Tıbbi tanı koyma ve ilaç önerme.
-        Aşırı diyet veya sağlıksız kilo kaybı önerme.
-        Eksik kayıtları sıfır tüketim olarak yorumlama.
-        Gerektiğinde sağlık uzmanına danışılmasını öner.
-        """;
-
-        var userPrompt = $"""
-        Kullanıcının mevcut bilgileri:
-
-        Boy: {profile?.HeightCm} cm
-        Hedef kilo: {profile?.TargetWeight} kg
-        Son kilo: {weight?.Kilograms} kg
-
-        Son 7 günlük kayıt toplamları:
-
-        Kalori: {nutrition.Sum(x => x.Calories)} kcal
-        Protein: {nutrition.Sum(x => x.Protein)} g
-        Su: {water.Sum(x => x.Milliliters)} ml
-        Uyku: {sleep.Sum(x => x.Hours)} saat
-        Egzersiz: {exercise.Sum(x => x.Minutes)} dakika
-
-        Beslenme kayıt sayısı: {nutrition.Count}
-        Su kayıt sayısı: {water.Count}
-        Uyku kayıt sayısı: {sleep.Count}
-        Egzersiz kayıt sayısı: {exercise.Count}
-
-        Aktif hedefler:
-        {string.Join(", ", goals.Select(x => x.Title))}
-
-        Kullanıcının sorusu:
-        {question}
-        """;
+        var systemPrompt = CoachContextBuilder.SystemPrompt;
+        var userPrompt = contextBuilder.Build(userId, question);
 
         var model = Environment.GetEnvironmentVariable("GROQ_MODEL")
             ?? "openai/gpt-oss-20b";

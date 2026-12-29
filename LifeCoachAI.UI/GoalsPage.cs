@@ -2,13 +2,13 @@
 using DevExpress.XtraGrid;
 using DevExpress.XtraGrid.Views.Grid;
 using LifeCoachAI.Core;
-using LifeCoachAI.Data;
 
 namespace LifeCoachAI.UI;
 
 public class GoalsPage : XtraUserControl
 {
     private readonly int userId;
+    private readonly IGoalService goals;
     private readonly GridControl grid = new();
     private readonly GridView view;
     private readonly TextEdit title = new();
@@ -17,8 +17,9 @@ public class GoalsPage : XtraUserControl
 
     private int selectedId;
 
-    public GoalsPage(int userId)
+    public GoalsPage(int userId, IGoalService goals)
     {
+        this.goals = goals;
         this.userId = userId;
         Dock = DockStyle.Fill;
 
@@ -97,30 +98,8 @@ public class GoalsPage : XtraUserControl
 
     private void Save(bool update)
     {
-        if (string.IsNullOrWhiteSpace(title.Text))
-            throw new Exception("Hedef adi bos olamaz.");
-
-        using var db = new AppDbContext();
-
-        Goal goal;
-
-        if (update)
-        {
-            goal = db.Goals.FirstOrDefault(
-                x => x.Id == selectedId && x.UserId == userId)
-                ?? throw new Exception("Hedef secin.");
-        }
-        else
-        {
-            goal = new Goal { UserId = userId };
-            db.Goals.Add(goal);
-        }
-
-        goal.Title = title.Text.Trim();
-        goal.TargetDate = target.DateTime.Date;
-        goal.IsCompleted = completed.Checked;
-
-        db.SaveChanges();
+        goals.Save(userId, update ? selectedId : null, title.Text,
+            target.DateTime, completed.Checked);
 
         RefreshData();
         Reset();
@@ -128,19 +107,15 @@ public class GoalsPage : XtraUserControl
 
     private void Delete()
     {
-        using var db = new AppDbContext();
-
-        var goal = db.Goals.FirstOrDefault(
-            x => x.Id == selectedId && x.UserId == userId)
-            ?? throw new Exception("Hedef secin.");
+        if (selectedId <= 0)
+            throw new InvalidOperationException("Hedef seçin.");
 
         if (XtraMessageBox.Show(
             "Hedef silinsin mi?", "Onay",
             MessageBoxButtons.YesNo) != DialogResult.Yes)
             return;
 
-        db.Goals.Remove(goal);
-        db.SaveChanges();
+        goals.Delete(userId, selectedId);
 
         RefreshData();
         Reset();
@@ -156,12 +131,7 @@ public class GoalsPage : XtraUserControl
 
     private void RefreshData()
     {
-        using var db = new AppDbContext();
-
-        grid.DataSource = db.Goals
-            .Where(x => x.UserId == userId)
-            .OrderBy(x => x.TargetDate)
-            .ToList();
+        grid.DataSource = goals.GetAll(userId);
 
         view.PopulateColumns();
 
